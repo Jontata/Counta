@@ -1,0 +1,454 @@
+/* ─── Spin the Wheel ───────────────────────────────── */
+
+.spin-view {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    /* Offset main-content's padding so we control our own */
+    margin: -16px;
+}
+
+.spin-layout {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* ─── Left: Wheel ──────────────────────────────────── */
+
+.spin-wheel-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    min-width: 0;
+    padding: 20px 16px;
+    gap: 20px;
+}
+
+.spin-canvas-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#spin-canvas {
+    display: block;
+    border-radius: 50%;
+    box-shadow:
+        0 0 0 6px var(--bg-card),
+        0 0 0 8px var(--border),
+        0 12px 48px rgba(0,0,0,0.28);
+    max-width: calc(100vw - 260px);
+    max-height: calc(100vh - 200px);
+    aspect-ratio: 1;
+}
+
+.spin-pointer {
+    position: absolute;
+    right: -22px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 30px;
+    line-height: 1;
+    color: #FF6B6B;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.4));
+    pointer-events: none;
+    z-index: 2;
+}
+
+.spin-btn {
+    padding: 15px 44px;
+    font-size: 20px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%);
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 4px 22px rgba(255,107,107,0.45);
+    letter-spacing: 0.02em;
+    transition: transform 0.1s, box-shadow 0.15s, opacity 0.2s;
+    flex-shrink: 0;
+}
+
+.spin-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(255,107,107,0.5);
+}
+
+.spin-btn:active:not(:disabled) {
+    transform: scale(0.96);
+}
+
+.spin-btn:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
+/* ─── Right: Players Panel ─────────────────────────── */
+
+.spin-players-col {
+    width: 250px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid var(--border);
+    background: var(--bg-card);
+    overflow: hidden;
+}
+
+.spin-panel-inner {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 14px 12px;
+}
+
+.spin-panel-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+/* Options row (toggle buttons) */
+.spin-options-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.spin-opt-btn {
+    flex: 1;
+    padding: 5px 6px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    transition: border-color 0.12s, background 0.12s, color 0.12s;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.spin-opt-btn.on {
+    border-color: var(--accent);
+    background: rgba(79,111,232,0.12);
+    color: var(--accent);
+}
+
+/* Profile chips */
+.spin-profiles-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+}
+
+.spin-chip {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 6px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: var(--bg);
+    cursor: pointer;
+    transition: border-color 0.12s, background 0.12s, color 0.12s;
+    user-select: none;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+    min-width: 0;
+    overflow: hidden;
+}
+
+.spin-chip span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+
+.spin-chip img {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.spin-chip.on {
+    border-color: var(--accent);
+    background: rgba(79,111,232,0.1);
+    color: var(--accent);
+    font-weight: 700;
+}
+
+/* Custom name row */
+.spin-add-row {
+    display: flex;
+    gap: 6px;
+}
+
+.spin-name-input {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s;
+}
+
+.spin-name-input:focus { border-color: var(--accent); }
+
+.spin-add-icon-btn {
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 22px;
+    font-weight: 700;
+    cursor: pointer;
+    line-height: 1;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.15s;
+}
+
+.spin-add-icon-btn:active { opacity: 0.75; }
+
+/* Queue list */
+.spin-queue {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+}
+
+.spin-queue-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    overflow: hidden;
+}
+
+.spin-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.spin-queue-name {
+    flex: 1;
+    font-size: 13px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.spin-rm-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 13px;
+    cursor: pointer;
+    padding: 2px 5px;
+    border-radius: 4px;
+    line-height: 1;
+    flex-shrink: 0;
+    transition: color 0.12s;
+}
+
+.spin-rm-btn:hover { color: var(--removal-red); }
+
+.spin-panel-hint {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-align: center;
+    line-height: 1.5;
+    padding: 4px 0;
+}
+
+.spin-clear-btn {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-muted);
+    font-size: 12px;
+    padding: 5px;
+    cursor: pointer;
+    transition: border-color 0.12s, color 0.12s;
+    width: 100%;
+}
+
+.spin-clear-btn:hover {
+    border-color: var(--removal-red);
+    color: var(--removal-red);
+}
+
+/* ─── Winner overlay ───────────────────────────────── */
+
+.spin-winner-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 160;
+    animation: spinFadeIn 0.2s ease;
+}
+
+@keyframes spinFadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+.spin-winner-card {
+    background: var(--bg-card);
+    border-radius: 32px;
+    padding: 44px 36px 36px;
+    text-align: center;
+    width: min(88vw, 380px);
+    box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+    animation: spinWinnerPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes spinWinnerPop {
+    from { transform: scale(0.35) rotate(-6deg); opacity: 0; }
+    to   { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+.spin-winner-trophy {
+    font-size: 68px;
+    line-height: 1;
+    display: block;
+    margin-bottom: 14px;
+    animation: spinTrophy 0.65s ease-in-out infinite alternate;
+}
+
+@keyframes spinTrophy {
+    from { transform: rotate(-8deg) scale(1); }
+    to   { transform: rotate(8deg) scale(1.12); }
+}
+
+.spin-winner-subtitle {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+}
+
+.spin-winner-name {
+    font-size: 40px;
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 28px;
+    word-break: break-word;
+}
+
+.spin-winner-again {
+    padding: 14px 32px;
+    background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%);
+    color: #fff;
+    border: none;
+    border-radius: 16px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 18px rgba(255,107,107,0.42);
+    transition: transform 0.1s;
+}
+
+.spin-winner-again:active { transform: scale(0.96); }
+
+.spin-winner-btns {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+}
+
+.spin-winner-stop {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 14px;
+    cursor: pointer;
+    padding: 4px 12px;
+    border-radius: 8px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.spin-winner-stop:hover { color: var(--text); }
+
+/* ─── Confetti canvas ──────────────────────────────── */
+
+#confetti-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 155;
+    display: none;
+}
+
+/* ─── Mobile ───────────────────────────────────────── */
+
+@media (max-width: 620px) {
+    .spin-layout {
+        flex-direction: column;
+        overflow-y: auto;
+    }
+
+    .spin-wheel-col {
+        padding: 16px;
+        flex: none;
+    }
+
+    #spin-canvas {
+        max-width: calc(100vw - 80px);
+        max-height: calc(100vw - 80px);
+    }
+
+    .spin-players-col {
+        width: 100%;
+        border-left: none;
+        border-top: 1px solid var(--border);
+        flex: none;
+        max-height: 45vh;
+    }
+}

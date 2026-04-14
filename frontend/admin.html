@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Counta - Admin</title>
+    <link rel="stylesheet" href="/static/css/admin.css">
+</head>
+<body>
+
+<!-- Login screen -->
+<div id="login-screen" class="login-screen">
+    <div class="login-box">
+        <div class="login-logo">🧊</div>
+        <h1>Counta</h1>
+        <p class="login-subtitle" id="login-subtitle">Admin panel</p>
+
+        <!-- Setup form (first time) -->
+        <div id="setup-form" class="hidden">
+            <p class="login-info">No admin password is set. Create one now.</p>
+            <input type="password" id="setup-password" class="login-input" placeholder="Choose admin password">
+            <input type="password" id="setup-password2" class="login-input" placeholder="Confirm password">
+            <button class="btn btn-primary btn-full" onclick="admin.setupPassword()">Create admin</button>
+        </div>
+
+        <!-- Login form -->
+        <div id="login-form" class="hidden">
+            <input type="password" id="login-password" class="login-input" placeholder="Admin password"
+                   onkeydown="if(event.key==='Enter') admin.login()">
+            <button class="btn btn-primary btn-full" onclick="admin.login()">Log in</button>
+            <p id="login-error" class="login-error hidden">Incorrect password</p>
+        </div>
+    </div>
+</div>
+
+<!-- Main admin panel -->
+<div id="admin-panel" class="admin-panel hidden">
+    <nav class="admin-nav">
+        <div class="nav-brand">Counta Admin</div>
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="admin.showTab('counts')" data-tab="counts">Counts</button>
+            <button class="nav-tab" onclick="admin.showTab('items')" data-tab="items">Items</button>
+            <button class="nav-tab" onclick="admin.showTab('people')" data-tab="people">People</button>
+            <button class="nav-tab" onclick="admin.showTab('history')" data-tab="history">History</button>
+            <button class="nav-tab" onclick="admin.showTab('settings')" data-tab="settings">Settings</button>
+        </div>
+        <div class="nav-actions">
+            <button class="btn btn-outline btn-sm" onclick="admin.logout()">Log out</button>
+        </div>
+    </nav>
+
+    <!-- Tab: Current counts -->
+    <div id="tab-counts" class="tab-content active">
+        <div class="tab-header">
+            <div>
+                <h2>Current counts</h2>
+                <p id="counts-period" class="tab-subtitle"></p>
+            </div>
+            <div class="tab-actions">
+                <button class="btn btn-outline" onclick="admin.exportCSV()">Download CSV</button>
+                <button class="btn btn-danger" onclick="admin.showResetModal()">Reset counts</button>
+            </div>
+        </div>
+        <div id="counts-table-wrap" class="table-wrap">
+            <p class="loading">Loading...</p>
+        </div>
+    </div>
+
+    <!-- Tab: Items management -->
+    <div id="tab-items" class="tab-content hidden">
+        <div class="tab-header">
+            <div>
+                <h2>Items &amp; prices</h2>
+                <p class="tab-subtitle">Configure which items can be tracked and their prices</p>
+            </div>
+            <div class="tab-actions">
+                <button class="btn btn-primary" onclick="admin.showAddItemModal()">+ Add item</button>
+            </div>
+        </div>
+        <div id="items-table-wrap" class="table-wrap">
+            <p class="loading">Loading...</p>
+        </div>
+    </div>
+
+    <!-- Tab: People management -->
+    <div id="tab-people" class="tab-content hidden">
+        <div class="tab-header">
+            <div>
+                <h2>Manage people</h2>
+                <p class="tab-subtitle">Names, nicknames and profile pictures</p>
+            </div>
+            <div class="tab-actions">
+                <button class="btn btn-primary" onclick="admin.showAddPersonModal()">+ Add person</button>
+            </div>
+        </div>
+        <div id="people-grid" class="people-grid">
+            <p class="loading">Loading...</p>
+        </div>
+    </div>
+
+    <!-- Tab: Billing history -->
+    <div id="tab-history" class="tab-content hidden">
+        <div class="tab-header">
+            <div>
+                <h2>Billing history</h2>
+                <p class="tab-subtitle">Archived resets and snapshots</p>
+            </div>
+        </div>
+        <div id="history-list" class="history-list">
+            <p class="loading">Loading...</p>
+        </div>
+    </div>
+
+    <!-- Tab: Settings -->
+    <div id="tab-settings" class="tab-content hidden">
+        <div class="tab-header">
+            <h2>Settings</h2>
+        </div>
+        <div class="settings-grid">
+            <div class="settings-card">
+                <h3>Admin password</h3>
+                <p>Change the admin password for this panel.</p>
+                <input type="password" id="new-admin-password" class="form-input" placeholder="New password">
+                <input type="password" id="new-admin-password2" class="form-input" placeholder="Confirm new password">
+                <button class="btn btn-primary" onclick="admin.changePassword()">Change password</button>
+            </div>
+            <div class="settings-card">
+                <h3>Default profile picture</h3>
+                <p>Shown for profiles without their own picture.</p>
+                <img id="default-avatar-preview" src="" alt="" style="width:80px;height:80px;border-radius:50%;object-fit:cover;display:none;margin-bottom:12px;">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <label class="btn btn-outline photo-upload-label">
+                        Upload image
+                        <input type="file" accept="image/*" hidden onchange="admin.uploadDefaultAvatar(this)">
+                    </label>
+                    <button class="btn btn-danger btn-sm" id="delete-default-avatar-btn" onclick="admin.deleteDefaultAvatar()" style="display:none">Remove</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reset confirmation modal -->
+<div id="reset-modal" class="modal-backdrop hidden" onclick="admin.closeResetModal(event)">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>⚠ Reset counts</h3>
+        </div>
+        <div class="modal-body">
+            <p>This archives the current totals and resets all counts to <strong>zero</strong>.</p>
+            <p>The current totals are saved in history and can be exported from there.</p>
+            <label class="form-label">Note (optional)</label>
+            <input type="text" id="reset-note" class="form-input" placeholder="E.g. 'March 2026 settlement'">
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="admin.closeResetModal()">Cancel</button>
+            <button class="btn btn-danger" onclick="admin.confirmReset()">Confirm reset</button>
+        </div>
+    </div>
+</div>
+
+<!-- Edit person modal -->
+<div id="person-modal" class="modal-backdrop hidden" onclick="admin.closePersonModal(event)">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="person-modal-title">Edit person</h3>
+        </div>
+        <div class="modal-body">
+            <div class="person-photo-edit">
+                <img id="person-modal-img" src="" class="person-modal-avatar" alt="">
+                <label class="btn btn-outline btn-sm photo-upload-label">
+                    Change photo
+                    <input type="file" id="person-modal-file" accept="image/*" hidden onchange="admin.uploadPersonPhoto()">
+                </label>
+            </div>
+            <label class="form-label">Name</label>
+            <input type="text" id="person-modal-name" class="form-input" placeholder="Full name">
+            <label class="form-label">Nickname</label>
+            <input type="text" id="person-modal-nickname" class="form-input" placeholder="Nickname (optional)">
+            <label class="form-label">User ID</label>
+            <input type="text" id="person-modal-user-id" class="form-input" placeholder="User ID (optional)">
+            <label class="form-label">Phone number</label>
+            <input type="tel" id="person-modal-phone" class="form-input" placeholder="Phone number (optional)">
+            <label class="form-label form-label--checkbox">
+                <input type="checkbox" id="person-modal-is-guest"> Guest account
+            </label>
+            <label class="form-label">Sounds per item</label>
+            <div id="person-modal-item-sounds"></div>
+            <input type="hidden" id="person-modal-id">
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="admin.closePersonModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="admin.savePersonModal()">Save</button>
+        </div>
+    </div>
+</div>
+
+<!-- Item edit modal -->
+<div id="item-modal" class="modal-backdrop hidden" onclick="admin.closeItemModal(event)">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="item-modal-title">Edit item</h3>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="item-modal-id">
+            <div class="person-photo-edit">
+                <img id="item-modal-icon-img" src="/static/assets/item-placeholder.svg" class="person-modal-avatar item-modal-avatar" alt="">
+                <label class="btn btn-outline btn-sm photo-upload-label">
+                    Change icon
+                    <input type="file" id="item-modal-icon-file" accept="image/*" hidden onchange="admin.uploadItemIcon()">
+                </label>
+            </div>
+            <label class="form-label">Item name</label>
+            <input type="text" id="item-modal-name" class="form-input" placeholder="Soda">
+            <label class="form-label" id="item-modal-price-label">Price</label>
+            <input type="number" id="item-modal-price" class="form-input" placeholder="1.00" min="0" step="0.5">
+            <label class="form-label">Emoji (fallback)</label>
+            <input type="text" id="item-modal-icon" class="form-input" placeholder="🥤" maxlength="4">
+            <label class="form-label">Sound effect</label>
+            <div class="item-sound-row-upload">
+                <span id="item-modal-sound-status" class="item-sound-status">No sound</span>
+                <button class="btn btn-outline btn-sm hidden" id="item-modal-sound-play" onclick="admin.playItemSound()">&#9654; Play</button>
+                <label class="btn btn-outline btn-sm photo-upload-label">
+                    Upload sound
+                    <input type="file" id="item-modal-sound-file" accept="audio/mpeg,.mp3,audio/ogg,.ogg,audio/wav,.wav" hidden onchange="admin.uploadItemSound()">
+                </label>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="admin.closeItemModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="admin.saveItemModal()">Save</button>
+        </div>
+    </div>
+</div>
+
+<!-- Count adjustment modal -->
+<div id="adjust-modal" class="modal-backdrop hidden" onclick="admin.closeAdjustModal(event)">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>Adjust count</h3>
+        </div>
+        <div class="modal-body">
+            <p id="adjust-description" class="adjust-description"></p>
+            <label class="form-label">New count (current period)</label>
+            <input type="number" id="adjust-new-total" class="form-input" min="0" step="1" placeholder="Enter new count">
+            <p id="adjust-preview" class="adjust-preview"></p>
+            <input type="hidden" id="adjust-person-id">
+            <input type="hidden" id="adjust-item-id">
+            <input type="hidden" id="adjust-current">
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="admin.closeAdjustModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="admin.confirmAdjust()">Apply</button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div id="admin-toast" class="admin-toast hidden"></div>
+
+<script src="/static/js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111318">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/static/assets/icon-192.svg">
+    <title>Counta</title>
+    <link rel="stylesheet" href="/static/css/main.css">
+    <link rel="stylesheet" href="/static/css/modal.css">
+    <link rel="stylesheet" href="/static/css/leaderboard.css">
+    <link rel="stylesheet" href="/static/css/spin.css">
+    <script>!function(){var t=localStorage.getItem('theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}();</script>
+</head>
+<body>
+    <div id="removal-banner" class="removal-banner hidden">
+        <span>⚠ REMOVAL MODE - Tap a person to remove one item</span>
+        <button onclick="app.cancelRemoval()">Cancel</button>
+    </div>
+
+    <div id="app" class="app-layout">
+        <main id="main-content" class="main-content">
+            <!-- Views rendered here -->
+        </main>
+        <aside class="sidebar">
+            <button class="sidebar-btn" onclick="app.navigate('/')">
+                <span class="sidebar-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V21H3V9.5z"/><path d="M9 21V12h6v9"/></svg></span>
+                <span>Home</span>
+            </button>
+            <button class="sidebar-btn" onclick="app.navigate('/leaderboard')">
+                <span class="sidebar-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="12" width="4" height="9"/><rect x="10" y="7" width="4" height="14"/><rect x="17" y="3" width="4" height="18"/></svg></span>
+                <span>Leaderboard</span>
+            </button>
+            <button class="sidebar-btn" onclick="app.navigate('/spin')">
+                <span class="sidebar-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="2" x2="12" y2="12"/><line x1="12" y1="12" x2="20.5" y2="6.5"/><line x1="12" y1="12" x2="20.5" y2="17.5"/><line x1="12" y1="12" x2="12" y2="22"/><line x1="12" y1="12" x2="3.5" y2="17.5"/><line x1="12" y1="12" x2="3.5" y2="6.5"/></svg></span>
+                <span>Spin the wheel</span>
+            </button>
+            <button class="sidebar-btn" onclick="app.navigate('/settings')">
+                <span class="sidebar-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="8" cy="6" r="2" fill="currentColor" stroke="none"/><circle cx="16" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="10" cy="18" r="2" fill="currentColor" stroke="none"/></svg></span>
+                <span>Settings</span>
+            </button>
+            <div class="sidebar-spacer"></div>
+            <div id="sync-status" class="sync-status sync-ok">Synced</div>
+        </aside>
+    </div>
+
+    <!-- Item selection modal (add mode) -->
+    <div id="add-modal" class="modal-overlay hidden" onclick="modal.closeOnOverlay(event)">
+        <div class="modal">
+            <div class="modal-header">
+                <img id="modal-avatar" class="modal-avatar modal-avatar--large" src="" alt="" onclick="modal.openAvatarLightbox()" title="Click to enlarge">
+                <h2 id="modal-name"></h2>
+                <button class="modal-close" onclick="modal.close()">✕</button>
+            </div>
+            <div id="modal-items" class="modal-items">
+                <!-- Item buttons rendered here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Avatar lightbox -->
+    <div id="avatar-lightbox" class="avatar-lightbox hidden" onclick="modal.closeAvatarLightbox()">
+        <img id="avatar-lightbox-img" src="" alt="">
+    </div>
+
+    <!-- Removal modal (removal mode) -->
+    <div id="removal-modal" class="modal-overlay hidden" onclick="removal.closeOnOverlay(event)">
+        <div class="modal">
+            <div class="modal-header">
+                <img id="removal-avatar" class="modal-avatar" src="" alt="">
+                <h2 id="removal-name"></h2>
+                <button class="modal-close" onclick="removal.close()">✕</button>
+            </div>
+            <h3 class="removal-title">Select an item to remove</h3>
+            <div id="removal-items" class="removal-items">
+                <!-- Recent items rendered here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Guest creation modal -->
+    <div id="guest-modal" class="modal-overlay hidden" onclick="settingsView.closeGuestModal(event)">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 style="flex:1">Create guest profile</h2>
+                <button class="modal-close" onclick="settingsView.closeGuestModal()">✕</button>
+            </div>
+            <div class="guest-form-body">
+                <input type="text" id="guest-name" class="guest-input" placeholder="Full name *" autocomplete="off">
+                <input type="tel" id="guest-phone" class="guest-input" placeholder="Phone number *" autocomplete="off">
+                <select id="guest-host" class="guest-input" aria-label="Host">
+                    <option value="">No host</option>
+                </select>
+            </div>
+            <div class="guest-form-footer">
+                <button class="guest-btn-cancel" onclick="settingsView.closeGuestModal()">Cancel</button>
+                <button class="guest-btn-submit" onclick="settingsView.submitGuestForm()">Create guest</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confetti (shared, used by spin wheel) -->
+    <canvas id="confetti-canvas" style="display:none"></canvas>
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Dexie (IndexedDB wrapper) - local copy for offline support -->
+    <script src="/static/js/vendor/dexie.min.js"></script>
+
+    <script src="/static/js/theme.js"></script>
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/db.js"></script>
+    <script src="/static/js/sync.js"></script>
+    <script src="/static/js/toast.js"></script>
+    <script src="/static/js/grid.js"></script>
+    <script src="/static/js/modal.js"></script>
+    <script src="/static/js/removal.js"></script>
+    <script src="/static/js/leaderboard.js"></script>
+    <script src="/static/js/settings.js"></script>
+    <script src="/static/js/spin.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

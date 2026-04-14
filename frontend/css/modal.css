@@ -1,0 +1,239 @@
+/* Modal overlay */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    animation: fadeIn 0.15s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.modal {
+    background: var(--bg-card);
+    border-radius: 20px;
+    padding: 28px;
+    width: min(92vw, 680px);
+    max-height: 90vh;
+    overflow-y: auto;
+    border: 1.5px solid var(--border);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.modal-avatar {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--border);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    flex-shrink: 0;
+}
+
+.modal-avatar--large {
+    width: 140px;
+    height: 140px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.modal-avatar--large:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.22);
+}
+
+.avatar-lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.82);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    cursor: zoom-out;
+    animation: fadeIn 0.15s ease;
+}
+
+.avatar-lightbox img {
+    width: min(80vw, 480px);
+    height: min(80vw, 480px);
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+}
+
+.modal-header h2 {
+    flex: 1;
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 24px;
+    cursor: pointer;
+    padding: 6px 10px;
+    border-radius: 8px;
+    line-height: 1;
+}
+
+.modal-close:active {
+    background: rgba(0,0,0,0.06);
+}
+
+/* Item buttons in add modal */
+.modal-items {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.item-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    color: var(--text);
+    padding: 16px 20px;
+    cursor: pointer;
+    transition: transform 0.1s, border-color 0.15s, background 0.1s;
+    width: 100%;
+    text-align: left;
+}
+
+.item-btn:active {
+    transform: scale(0.97);
+    border-color: var(--accent);
+    background: rgba(79,111,232,0.06);
+}
+
+.item-btn .item-icon {
+    font-size: 32px;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.item-btn .item-icon-img {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    border-radius: 10px;
+    flex-shrink: 0;
+}
+
+.item-btn-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.item-btn .item-name {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.item-btn .item-price {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 400;
+}
+
+.item-btn .item-count {
+    min-width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 20px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 12px;
+    flex-shrink: 0;
+    letter-spacing: -0.5px;
+}
+
+/* Removal modal items */
+.removal-title {
+    color: var(--removal-red);
+    font-size: 16px;
+    margin-bottom: 12px;
+    text-align: center;
+}
+
+.removal-items {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.removal-item-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg);
+    border: 1.5px solid var(--removal-red);
+    border-radius: var(--radius);
+    color: var(--text);
+    padding: 14px 16px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: transform 0.1s;
+}
+
+.removal-item-btn:active {
+    transform: scale(0.96);
+    background: rgba(220,38,38,0.08);
+}
+
+.removal-item-btn .item-icon-img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+}
+
+.removal-item-btn .item-icon {
+    font-size: 24px;
+}
+
+.removal-item-btn .item-btn-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.removal-count {
+    background: var(--removal-red);
+    color: white;
+    font-weight: 700;
+    font-size: 14px;
+    min-width: 28px;
+    height: 28px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 8px;
+    margin-left: auto;
+    flex-shrink: 0;
+}
